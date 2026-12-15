@@ -43,9 +43,9 @@
 			xmlUtil = createObject( "java", "org.lucee.extension.saml.util.XMLUtil", B );
 			xml = '<samlp:LogoutResponse xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"'
 				& ' ID="_lc#replace( createUUID(), "-", "", "all" )#" Version="2.0" IssueInstant="#iso( now() )#"'
-				& ' Destination="#encodeForXMLAttribute( "http://localhost:8888/__lc/slo.cfm" )#" InResponseTo="#encodeForXMLAttribute( form.inResponseTo )#">'
+				& ' Destination="#xmlFormat( "http://localhost:8888/__lc/slo.cfm" )#" InResponseTo="#xmlFormat( form.inResponseTo )#">'
 				& '<saml:Issuer>https://idp.lc/realm</saml:Issuer>'
-				& '<samlp:Status><samlp:StatusCode Value="#encodeForXMLAttribute( form.status )#"/></samlp:Status>'
+				& '<samlp:Status><samlp:StatusCode Value="#xmlFormat( form.status )#"/></samlp:Status>'
 				& '</samlp:LogoutResponse>';
 			doc = xmlUtil.newDocumentBuilderFactory().newDocumentBuilder().parse(
 				createObject( "java", "org.xml.sax.InputSource" ).init( createObject( "java", "java.io.StringReader" ).init( xml ) ) );

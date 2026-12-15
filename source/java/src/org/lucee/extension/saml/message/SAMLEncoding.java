@@ -32,8 +32,17 @@ public final class SAMLEncoding {
 		}
 	}
 
+	/**
+	 * A '+' in base64 that was not URL encoded (%2B) arrives as a space after URL decoding. The MIME decoder
+	 * would silently skip the space and return corrupt data. A space is never valid base64, so restore it.
+	 * Replace before trim(), which would otherwise drop a '+' at the end.
+	 */
+	private static byte[] decode(String value) {
+		return Base64.getMimeDecoder().decode(value.replace(' ', '+').trim());
+	}
+
 	public static String inflateBase64(String value) throws Exception {
-		byte[] data = Base64.getMimeDecoder().decode(value);
+		byte[] data = decode(value);
 		Inflater inflater = new Inflater(true);
 		try {
 			inflater.setInput(data);
@@ -57,7 +66,7 @@ public final class SAMLEncoding {
 	}
 
 	public static String decodeBase64(String value) {
-		return new String(Base64.getMimeDecoder().decode(value.trim()), StandardCharsets.UTF_8);
+		return new String(decode(value), StandardCharsets.UTF_8);
 	}
 
 	public static String urlEncode(String value) {

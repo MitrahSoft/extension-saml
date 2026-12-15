@@ -129,7 +129,7 @@ public final class IncomingMessage {
 		String xml;
 		try {
 			if (binding == Binding.POST) xml = SAMLEncoding.decodeBase64(encoded);
-			else xml = SAMLEncoding.inflateBase64(encoded.trim()); // inflater stops at 1 MB
+			else xml = SAMLEncoding.inflateBase64(encoded); // inflater stops at 1 MB
 		}
 		catch (Exception e) {
 			throw new IllegalArgumentException(
