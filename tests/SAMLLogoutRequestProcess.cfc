@@ -353,10 +353,16 @@ component extends="org.lucee.cfml.test.LuceeTestCase" labels="saml" {
 		return call( url: redirectUrl( build( arguments.opts ) ) );
 	}
 
+	/**
+	 * the Redirect parameters URL encoded as they were signed. _internalRequest sends a value as it is when it
+	 * has only "safe" characters (which can include '+' and '/'), so a raw base64 value would not match the
+	 * signed query string; an encoded value (only %XX and safe characters) is sent unchanged.
+	 */
 	private struct function redirectUrl( required struct built ) {
+		var enc = createObject( "java", "java.net.URLEncoder" );
 		var u = structNew( "ordered" );
 		for ( var k in [ "SAMLRequest", "RelayState", "SigAlg", "Signature" ] ) {
-			if ( structKeyExists( arguments.built.redirect, k ) ) u[ k ] = arguments.built.redirect[ k ];
+			if ( structKeyExists( arguments.built.redirect, k ) ) u[ k ] = enc.encode( arguments.built.redirect[ k ], "UTF-8" );
 		}
 		return u;
 	}

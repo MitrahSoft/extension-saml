@@ -213,9 +213,11 @@ component extends="org.lucee.cfml.test.LuceeTestCase" labels="saml" {
 	private string function redirect( struct opts = {} ) {
 		if ( !structKeyExists( arguments.opts, "sign" ) ) arguments.opts.sign = "redirect";
 		var b = build( arguments.opts );
+		// URL encoded as signed: _internalRequest would send a raw base64 value with '+' or '/' unchanged
+		var enc = createObject( "java", "java.net.URLEncoder" );
 		var u = structNew( "ordered" );
 		for ( var k in [ "SAMLResponse", "RelayState", "SigAlg", "Signature" ] ) {
-			if ( structKeyExists( b.redirect, k ) ) u[ k ] = b.redirect[ k ];
+			if ( structKeyExists( b.redirect, k ) ) u[ k ] = enc.encode( b.redirect[ k ], "UTF-8" );
 		}
 		return call( url: u );
 	}

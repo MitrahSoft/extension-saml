@@ -34,11 +34,12 @@ public final class SAMLEncoding {
 
 	/**
 	 * A '+' in base64 that was not URL encoded (%2B) arrives as a space after URL decoding. The MIME decoder
-	 * would silently skip the space and return corrupt data. A space is never valid base64, so restore it.
-	 * Replace before trim(), which would otherwise drop a '+' at the end.
+	 * would skip the space and return corrupt data. A space is never valid base64, so restore it. Line breaks
+	 * (some IdPs wrap base64 at 64 or 76 characters) are removed; any other character that is not base64 is
+	 * rejected (IllegalArgumentException) instead of being skipped like the MIME decoder does.
 	 */
 	private static byte[] decode(String value) {
-		return Base64.getMimeDecoder().decode(value.replace(' ', '+').trim());
+		return Base64.getDecoder().decode(value.replace(' ', '+').replaceAll("[\\r\\n\\t]", ""));
 	}
 
 	public static String inflateBase64(String value) throws Exception {
