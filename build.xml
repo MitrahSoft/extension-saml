@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project default="clean" basedir="." name="saml-extension">
+	<description>
+        Build SAML Extension
+    </description>
+
+  <property name="lib" location="source/java/libs"/>
+  <property name="src" location="source/java/src"/>
+  <property name="srcImg" location="source/images"/>
+  <property name="temp" location="temp"/>
+  <property name="build" location="build"/>
+  <property name="dist"  location="target"/>
+  <property name="fld" location="source/fld"/>
+
+  <path id="classpath">
+    <fileset dir="${lib}">
+      <include name="**/*.jar" />
+    </fileset>
+  </path>
+
+  <target name="init">
+    <tstamp/>
+    <delete dir="${temp}"/>
+    <delete dir="${build}"/>
+    <delete dir="${dist}"/>
+    <mkdir dir="${temp}"/>
+    <mkdir dir="${build}"/>
+    <mkdir dir="${dist}/"/>
+  </target>
+
+  <target name="copy" depends="init" description="copy source file to temp" >
+    <copy todir="${temp}">
+      <fileset dir="${src}">
+        <include name="**/*.java"/>
+      </fileset>
+    </copy>
+
+    <tstamp>
+     <format property="NOW" pattern="yyyy-MM-dd HH:mm:ss" />
+    </tstamp>
+
+    <!-- extension manifest (read by Lucee when installing the .lex) -->
+    <echo file="${dist}/extension/META-INF/MANIFEST.MF">Manifest-Version: 1.0
+Built-Date: ${NOW}
+version: "${bundleversion}"
+id: "${id}"
+name: "${label}"
+description: "${description}"
+lucee-core-version: "${luceeCoreVersion}"
+release-type: ${releaseType}
+start-bundles: false
+</echo>
+  </target>
+
+  <target name="compile" depends="copy" description="compile the source" >
+     <echo>------------ ${srcversion} -> ${trgversion} -------------</echo>
+    <javac srcdir="${temp}" source="${srcversion}" target="${trgversion}" destdir="${build}" debug="true" debuglevel="lines,vars,source" includeantruntime="false" encoding="UTF-8">
+      <classpath refid="classpath" />
+    </javac>
+  </target>
+
+  <target name="dist" depends="compile" description="generate the distribution" >
+
+    <!-- OSGi bundle with the extension classes -->
+    <jar jarfile="${dist}/extension/jars/${bundlename}-${bundleversion}.jar" basedir="${build}" manifest="${src}/META-INF/MANIFEST.MF">
+      <manifest>
+        <attribute name="Bundle-Version" value="${bundleversion}"/>
+        <attribute name="Built-Date" value="${NOW}"/>
+        <attribute name="Bundle-SymbolicName" value="${bundlename}"/>
+      </manifest>
+    </jar>
+
+    <!-- function library descriptor -->
+    <copy file="${fld}/function.fld" tofile="${dist}/extension/flds/samlfunction.fld" />
+    <replaceregexp file="${dist}/extension/flds/samlfunction.fld" match="\{bundle-name\}" replace="${bundlename}" byline="true"/>
+    <replaceregexp file="${dist}/extension/flds/samlfunction.fld" match="\{bundle-version\}" replace="${bundleversion}" byline="true"/>
+
+    <!-- runtime dependencies (everything in libs except what the Lucee server already provides) -->
+    <copy todir="${dist}/extension/jars">
+      <fileset dir="${lib}">
+        <include name="**/*.jar"/>
+        <exclude name="**/javax.*"/>
+        <exclude name="**/jakarta.*"/>
+        <exclude name="**/jsp-*"/>
+        <exclude name="**/lucee*.jar"/>
+        <exclude name="**/org.apache.felix.framework-*"/>
+      </fileset>
+    </copy>
+
+    <!-- admin API component (org.lucee.extension.saml.SAMLAdmin) -->
+    <copy todir="${dist}/extension/components">
+      <fileset dir="source/components">
+        <include name="**/*.cfc"/>
+      </fileset>
+    </copy>
+
+    <!-- Lucee Administrator plugins: Security > IDP Configuration / SP Configuration -->
+    <copy todir="${dist}/extension/plugins">
+      <fileset dir="source/plugins">
+        <include name="**/*"/>
+      </fileset>
+    </copy>
+
+    <copy todir="${dist}/extension/META-INF">
+      <fileset dir="${srcImg}/">
+        <include name="logo.png"/>
+      </fileset>
+    </copy>
+
+    <zip destfile="${dist}/${filename}-${bundleversion}.lex">
+        <zipfileset dir="${dist}/extension"/>
+    </zip>
+  </target>
+
+	<target name="clean" depends="dist" description="clean up" >
+		<delete dir="${build}"/>
+		<delete dir="${temp}"/>
+	</target>
+
+</project>

@@ -1,0 +1,15 @@
+/dist
+temp
+build
+target
+*.class
+**/.DS_Store
+.idea/
+.vscode/
+
+# Lucee core jar (~60 MB): download it locally, see README "Build"
+source/java/libs/lucee*.jar
+# local tool / IDE files
+.github/modernize/
+.claude/
+CLAUDE.md
