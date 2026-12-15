@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.lucee.extension.saml.config.SPConfig;
+
+import lucee.runtime.exp.PageException;
+
 /**
  * Remembers the requests sent by InitSAMLAuthRequest / InitSAMLLogoutRequest until the IdP answers,
  * so the answer can be checked (InResponseTo): it must belong to a request this server sent, of the
@@ -20,13 +24,57 @@ import java.util.concurrent.ConcurrentHashMap;
  * The number of pending requests is bounded ({@link #MAX_REQUESTS}): anybody can start a login, so
  * when the limit is reached the requests that expire first are dropped.
  *
- * This is the "default" request store (memory of this server). The "cache" and "redis" stores for
- * clusters are not implemented yet.
+ * The static methods are the "default" request store (memory of this server). On a cluster the
+ * IdP's answer can reach another node than the one that sent the request, so the SP setting
+ * [requestStore] can keep the requests in a Lucee cache all nodes share instead, see
+ * {@link #of(SPConfig)} and {@link CacheRequestStore}.
  */
 public final class RequestStore {
 
 	public static final String TYPE_AUTHN = "authn";
 	public static final String TYPE_LOGOUT = "logout";
+
+	/** the operations every request store offers, see the static methods of {@link RequestStore} */
+	public interface Store {
+		void put(String type, String requestId, String idp, String sp, long lifetimeSeconds, String relayState, String subject) throws PageException;
+
+		Entry consume(String requestId, String type, String idp, String sp) throws PageException;
+
+		boolean registerReceived(String type, String idp, String sp, String messageId, long lifetimeSeconds) throws PageException;
+
+		/** remembers an AuthnRequest */
+		default void put(String requestId, String idp, String sp, long lifetimeSeconds) throws PageException {
+			put(TYPE_AUTHN, requestId, idp, sp, lifetimeSeconds, null, null);
+		}
+	}
+
+	/** the "default" store: memory of this server */
+	public static final Store MEMORY = new Store() {
+		@Override
+		public void put(String type, String requestId, String idp, String sp, long lifetimeSeconds, String relayState, String subject) {
+			RequestStore.put(type, requestId, idp, sp, lifetimeSeconds, relayState, subject);
+		}
+
+		@Override
+		public Entry consume(String requestId, String type, String idp, String sp) {
+			return RequestStore.consume(requestId, type, idp, sp);
+		}
+
+		@Override
+		public boolean registerReceived(String type, String idp, String sp, String messageId, long lifetimeSeconds) {
+			return RequestStore.registerReceived(type, idp, sp, messageId, lifetimeSeconds);
+		}
+	};
+
+	/**
+	 * the store selected by the SP setting [requestStore]: "default" keeps the requests in memory of
+	 * this server, "cache" and "redis" in a Lucee cache ({@link CacheRequestStore#resolve})
+	 */
+	public static Store of(SPConfig sp) throws PageException {
+		String type = sp.getRequestStore();
+		if (type == null || type.isEmpty() || "default".equals(type)) return MEMORY;
+		return CacheRequestStore.resolve(sp);
+	}
 
 	public static final class Entry {
 		public final String type;

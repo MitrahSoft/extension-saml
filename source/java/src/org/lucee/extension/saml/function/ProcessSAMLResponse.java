@@ -1,5 +1,6 @@
 package org.lucee.extension.saml.function;
 
+import org.lucee.extension.saml.util.SAMLLog;
 import org.lucee.extension.saml.SAMLConstants;
 import org.lucee.extension.saml.config.Binding;
 import org.lucee.extension.saml.config.IdPConfig;
@@ -76,6 +77,7 @@ public final class ProcessSAMLResponse extends BIF implements Function {
 			String m = e.getMessage();
 			if (m != null && m.startsWith("there is no ")) throw engine.getExceptionUtil().createApplicationException(
 					NAME + ": there is no SAMLResponse in the request. Call this function on the ACS URL of the SP [" + sp.getName() + "] (" + sp.getAcsUrl() + ")");
+			SAMLLog.rejected("response", idp.getName(), sp.getName(), "the SAMLResponse cannot be decoded: " + m);
 			throw engine.getExceptionUtil().createApplicationException(NAME + ": the SAMLResponse cannot be decoded: " + m);
 		}
 
@@ -85,10 +87,15 @@ public final class ProcessSAMLResponse extends BIF implements Function {
 			try {
 				return LogoutResponseProcessor.process(pc, msg, idp, sp);
 			}
-			catch (IllegalStateException | IllegalArgumentException e) {
+			catch (IllegalStateException e) { // configuration
+				throw engine.getExceptionUtil().createApplicationException(NAME + ": " + e.getMessage());
+			}
+			catch (IllegalArgumentException e) {
+				SAMLLog.rejected("logout response", idp.getName(), sp.getName(), String.valueOf(e.getMessage()));
 				throw engine.getExceptionUtil().createApplicationException(NAME + ": " + e.getMessage());
 			}
 			catch (Exception e) {
+				SAMLLog.rejected("logout response", idp.getName(), sp.getName(), String.valueOf(e.getMessage()));
 				throw engine.getExceptionUtil().createApplicationException(NAME + ": invalid SAML logout response: " + e.getMessage());
 			}
 		}

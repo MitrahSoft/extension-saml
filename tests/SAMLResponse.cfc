@@ -96,6 +96,41 @@ component extends="org.lucee.cfml.test.LuceeTestCase" labels="saml" {
 			it( "rejects a RelayState sent more than once", function() {
 				expect( results[ "25" ] ).toInclude( "[RelayState] was sent more than once" );
 			});
+
+			it( "accepts an encrypted assertion and returns the user", function() {
+				for ( var n in [ "26", "27" ] ) {
+					expect( results[ n ] ).toInclude( "AUTHENTICATED=true" );
+					expect( results[ n ] ).toInclude( "NAMEID=alice" );
+					expect( results[ n ] ).toInclude( "SESSIONINDEX=sess-123" );
+					expect( results[ n ] ).toInclude( '"Role":["admin","user"]' );
+				}
+			});
+
+			it( "rejects an assertion encrypted for another key", function() {
+				expect( results[ "28" ] ).toInclude( "REJECTED" );
+				expect( results[ "28" ] ).notToInclude( "AUTHENTICATED=true" );
+			});
+
+			it( "rejects a response with an encrypted and a plain assertion", function() {
+				expect( results[ "29" ] ).toInclude( "an encrypted and a plain assertion" );
+			});
+
+			// the JDK (secure validation, Java 17+) or the extension's own strict check rejects them, the message names the algorithm either way
+			it( "rejects SHA-1 signatures and digests like the logout messages do", function() {
+				expect( results[ "30" ] ).toInclude( "REJECTED" );
+				expect( results[ "30" ] ).toInclude( "rsa-sha1" );
+				expect( results[ "31" ] ).toInclude( "REJECTED" );
+				expect( results[ "31" ] ).toInclude( "xmldsig##sha1" );
+			});
+
+			it( "keeps requests in the cache when the SP uses requestStore cache (clusters)", function() {
+				// the pending request is in the cache, not in memory of this node
+				expect( results[ "32" ] ).toBe( "ADDED=1 MEMORY=NO" );
+				expect( results[ "33" ] ).toInclude( "AUTHENTICATED=true" );
+				// the request is used up (-1), the assertion ID is remembered for replay protection (+1)
+				expect( results[ "34" ] ).toBe( "ADDED=1" );
+				expect( results[ "35" ] ).toInclude( "unknown, expired or was already used" );
+			});
 		});
 	}
 }

@@ -1,5 +1,6 @@
 package org.lucee.extension.saml.function;
 
+import org.lucee.extension.saml.util.SAMLLog;
 import org.lucee.extension.saml.SAMLConstants;
 import org.lucee.extension.saml.config.IdPConfig;
 import org.lucee.extension.saml.config.SAMLSettings;
@@ -63,9 +64,11 @@ public final class ProcessSAMLLogoutRequest extends BIF implements Function {
 		catch (IllegalArgumentException e) { // no usable message
 			String msg = e.getMessage();
 			if (msg != null && msg.startsWith("there is no ")) msg += ". Call this function on the Single Logout URL of the SP [" + sp.getName() + "] (" + sp.getSloUrl() + ")";
+			else SAMLLog.rejected("logout request", idp.getName(), sp.getName(), String.valueOf(msg));
 			throw engine.getExceptionUtil().createApplicationException(NAME + ": " + msg);
 		}
 		catch (Exception e) {
+			SAMLLog.rejected("logout request", idp.getName(), sp.getName(), String.valueOf(e.getMessage()));
 			throw engine.getExceptionUtil().createApplicationException(NAME + ": invalid SAML logout request: " + e.getMessage());
 		}
 

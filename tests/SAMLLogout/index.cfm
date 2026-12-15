@@ -90,7 +90,7 @@
 				.parse( createObject( "java", "org.xml.sax.InputSource" ).init( createObject( "java", "java.io.StringReader" ).init( xml ) ) );
 			root = dom.getDocumentElement();
 			root.setIdAttribute( "ID", true );
-			valid = createObject( "java", "org.lucee.extension.saml.message.SignatureUtil", B ).verifyEnveloped( root, cert );
+			valid = createObject( "java", "org.lucee.extension.saml.message.SignatureUtil", B ).verifyEnveloped( root, cert, true );
 			writeOutput( xml & chr( 10 ) & "VALID:" & valid );
 			break;
 

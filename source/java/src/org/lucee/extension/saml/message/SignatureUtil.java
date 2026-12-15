@@ -88,19 +88,13 @@ public final class SignatureUtil {
 	}
 
 	/**
-	 * Validates the signature that is a direct child of the given element.
+	 * Validates the signature that is a direct child of the given element. With [strict] only RSA
+	 * signatures with SHA-256/384/512 (signature and digest) are accepted; every incoming message
+	 * (login and logout) is checked strictly.
 	 *
 	 * @return false if the element has no signature, true if it has a valid signature that covers
 	 *         exactly this element
-	 * @throws SecurityException if a signature exists but is not valid
-	 */
-	public static boolean verifyEnveloped(Element element, X509Certificate cert) throws Exception {
-		return verifyEnveloped(element, cert, false);
-	}
-
-	/**
-	 * like {@link #verifyEnveloped(Element, X509Certificate)}; with [strict] only RSA signatures with
-	 * SHA-256/384/512 (signature and digest) are accepted
+	 * @throws SecurityException if a signature exists but is not valid or (strict) uses SHA-1 or DSA
 	 */
 	public static boolean verifyEnveloped(Element element, X509Certificate cert, boolean strict) throws Exception {
 		Element sigEl = null;

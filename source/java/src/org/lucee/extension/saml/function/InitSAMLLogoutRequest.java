@@ -66,7 +66,7 @@ public final class InitSAMLLogoutRequest extends BIF implements Function {
 			// remembered for the LogoutResponse of the IdP (InResponseTo, the RelayState that is returned and
 			// the login it logs out). The login stays in the session until the IdP confirms the logout
 			// (ProcessSAMLResponse): an abandoned, repeated or failed logout can be started again.
-			RequestStore.put(RequestStore.TYPE_LOGOUT, req.id, req.idp.getName(), req.sp.getName(), lifetime, relayState, req.subject);
+			RequestStore.of(req.sp).put(RequestStore.TYPE_LOGOUT, req.id, req.idp.getName(), req.sp.getName(), lifetime, relayState, req.subject);
 		}
 		catch (PageException pe) {
 			throw pe;

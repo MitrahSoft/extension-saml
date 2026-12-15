@@ -136,11 +136,11 @@ public final class LogoutResponseProcessor {
 		Element statusMessage = ResponseProcessor.child(status, NP, "StatusMessage");
 
 		// replay protection for the response itself
-		if (!RequestStore.registerReceived("logoutresponse", idp.getName(), sp.getName(), id, LogoutRequestProcessor.REPLAY_LIFETIME_SECONDS)) {
+		if (!RequestStore.of(sp).registerReceived("logoutresponse", idp.getName(), sp.getName(), id, LogoutRequestProcessor.REPLAY_LIFETIME_SECONDS)) {
 			throw new SecurityException("the logout response [" + LogoutRequestProcessor.cut(id) + "] was already processed (replay)");
 		}
 		// last: use up the request, so only a response that passed every check can do it (atomic)
-		RequestStore.Entry req = RequestStore.consume(inResponseTo, RequestStore.TYPE_LOGOUT, idp.getName(), sp.getName());
+		RequestStore.Entry req = RequestStore.of(sp).consume(inResponseTo, RequestStore.TYPE_LOGOUT, idp.getName(), sp.getName());
 		if (req == null) {
 			throw new SecurityException("the logout response answers the request [" + LogoutRequestProcessor.cut(inResponseTo) + "], which is not a pending logout request of IdP ["
 					+ idp.getName() + "] / SP [" + sp.getName() + "] (unknown, expired or already answered)");

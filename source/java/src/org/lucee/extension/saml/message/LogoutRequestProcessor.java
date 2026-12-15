@@ -133,7 +133,7 @@ public final class LogoutRequestProcessor {
 		}
 
 		// replay protection, only for messages that passed every check
-		if (!RequestStore.registerReceived(RequestStore.TYPE_LOGOUT, idp.getName(), sp.getName(), id, REPLAY_LIFETIME_SECONDS)) {
+		if (!RequestStore.of(sp).registerReceived(RequestStore.TYPE_LOGOUT, idp.getName(), sp.getName(), id, REPLAY_LIFETIME_SECONDS)) {
 			throw new SecurityException("the logout request [" + cut(id) + "] was already processed (replay)");
 		}
 

@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.lucee.extension.saml.util.SAMLLog;
 import org.lucee.extension.saml.SAMLConstants;
 import org.lucee.extension.saml.config.IdPConfig;
 import org.lucee.extension.saml.config.SPConfig;
@@ -28,7 +29,7 @@ import lucee.runtime.type.Struct;
  *
  * Checks: XML well formed without DOCTYPE, unique IDs, Destination = ACS URL, Issuer = IdP entity
  * id, a valid signature of the IdP covering the assertion (assertion signature required when the SP
- * sets wantAssertionsSigned), InResponseTo matches a request sent by this server (once, not
+ * sets wantAssertionsSigned; RSA with SHA-256 or stronger only, like the logout messages), InResponseTo matches a request sent by this server (once, not
  * expired) unless IdP initiated SSO is enabled, subject confirmation (bearer, recipient, validity),
  * conditions (time window, audience = SP entity id).
  */
@@ -49,6 +50,7 @@ public final class ResponseProcessor {
 			throw pe;
 		}
 		catch (Exception e) {
+			SAMLLog.rejected("login response", idp.getName(), sp.getName(), String.valueOf(e.getMessage()));
 			throw engine.getExceptionUtil().createApplicationException("invalid SAML response: " + e.getMessage());
 		}
 	}
@@ -89,6 +91,7 @@ public final class ResponseProcessor {
 			Element sub = statusCode == null ? null : child(statusCode, SAMLConstants.NS_PROTOCOL, "StatusCode");
 			Element msg = status == null ? null : child(status, SAMLConstants.NS_PROTOCOL, "StatusMessage");
 			result.setEL("STATUSMESSAGE", (sub != null ? sub.getAttribute("Value") + " " : "") + (msg != null ? msg.getTextContent() : ""));
+			SAMLLog.notAuthenticated(idp.getName(), sp.getName(), code + (sub != null ? " / " + sub.getAttribute("Value") : ""));
 			return result;
 		}
 
@@ -97,7 +100,7 @@ public final class ResponseProcessor {
 			throw new SecurityException("the IdP [" + idp.getName() + "] has no signing certificate configured, the response cannot be verified");
 		}
 		// the response signature is checked before decryption, it covers the EncryptedAssertion
-		boolean responseSigned = SignatureUtil.verifyEnveloped(response, idp.getSignCertificate());
+		boolean responseSigned = SignatureUtil.verifyEnveloped(response, idp.getSignCertificate(), true);
 
 		// exactly one assertion, decrypted with the private key of the SP when the IdP encrypts it
 		Element assertion;
@@ -114,7 +117,7 @@ public final class ResponseProcessor {
 			if (assertions.size() != 1) throw new SecurityException("the response must contain exactly one assertion, but contains [" + assertions.size() + "]");
 			assertion = assertions.get(0);
 		}
-		boolean assertionSigned = SignatureUtil.verifyEnveloped(assertion, idp.getSignCertificate());
+		boolean assertionSigned = SignatureUtil.verifyEnveloped(assertion, idp.getSignCertificate(), true);
 		if (!responseSigned && !assertionSigned) throw new SecurityException("the response is not signed by the IdP");
 		if (sp.isWantAssertionsSigned() && !assertionSigned) {
 			throw new SecurityException("the assertion is not signed, but the SP [" + sp.getName()
@@ -129,7 +132,7 @@ public final class ResponseProcessor {
 		}
 		else {
 			// only a pending login request of this IdP/SP is used up; a request of another IdP/SP stays valid
-			RequestStore.Entry req = RequestStore.consume(inResponseTo, RequestStore.TYPE_AUTHN, idp.getName(), sp.getName());
+			RequestStore.Entry req = RequestStore.of(sp).consume(inResponseTo, RequestStore.TYPE_AUTHN, idp.getName(), sp.getName());
 			if (req == null) {
 				throw new SecurityException("the response answers the request [" + inResponseTo + "], which is unknown, expired or was already used (or belongs to another IdP/SP)");
 			}
@@ -197,7 +200,7 @@ public final class ResponseProcessor {
 		// which have no request to use up, and a second line of defense for solicited ones
 		String assertionId = assertion.getAttribute("ID").trim();
 		if (assertionId.isEmpty()) throw new SecurityException("the assertion has no ID");
-		if (!RequestStore.registerReceived("assertion", idp.getName(), sp.getName(), assertionId, replayLifetime(assertion, now))) {
+		if (!RequestStore.of(sp).registerReceived("assertion", idp.getName(), sp.getName(), assertionId, replayLifetime(assertion, now))) {
 			throw new SecurityException("the assertion [" + assertionId + "] was already used (replay)");
 		}
 

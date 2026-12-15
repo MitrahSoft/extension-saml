@@ -4,28 +4,24 @@ SAML 2.0 Single Sign-On and Single Logout for Lucee.
 
 ## Requirements
 
-- Java 11 or newer
-- Maven 3
-- Lucee 7.0.0.110 or newer
+- Lucee 7.0.0.202 or newer (tested on the latest 7.0 and 7.1). Lucee 6 is not supported.
+- To build: Java 11 or newer, Maven 3
 
 ## 1. Build
-
-The build compiles against the Lucee core jar, which is not in the repository (it is about 60 MB).
-Download a Lucee 7 jar (`lucee-<version>.jar`, 7.0.0.110 or newer) from
-[download.lucee.org](https://download.lucee.org) or Maven Central (`org.lucee:lucee`) and put it in
-`source/java/libs/`. It is only used for compiling and is not packaged into the extension.
 
 ```
 mvn clean package
 ```
 
-This creates `target/saml-extension-<version>.lex`.
+This creates `target/saml-extension-<version>.lex`. The Java code in `source/java` is a Maven module that
+compiles against `org.lucee:lucee` (a `provided` dependency, downloaded from Maven Central); nothing has
+to be downloaded by hand.
 
-To build for an older Lucee, set the minimum core version, for example:
-
-```
-mvn clean package -DluceeCoreVersion=6.2.0.0
-```
+The version is `${revision}`: local and pull request builds use `1.0.0.0-SNAPSHOT` (`extension.version.base`,
+`.build` and `.qualifier` in `pom.xml`). GitHub Actions ([.github/workflows/main.yml](.github/workflows/main.yml))
+builds and tests every push and pull request; a push to `main`, or a manual run with *deploy* ticked, publishes
+the next build number (`-Drevision=1.0.0.N[-qualifier]`). For a release candidate or final release, pick the
+qualifier in a manual run or change `extension.version.qualifier`.
 
 ## 2. Install
 
@@ -68,6 +64,25 @@ component {
 }
 ```
 
+**Clusters: request store**
+
+`InitSAMLAuthRequest` and `InitSAMLLogoutRequest` remember each request until the IdP answers (InResponseTo,
+replay protection). By default this is memory of the server that sent the request. When several servers
+share the load, the answer can reach another server; set `requestStore` of the SP (Administrator: *Request
+Store*) so all of them share the requests:
+
+| `requestStore` | Where requests and used message IDs are kept |
+|---|---|
+| `default` | memory of this server |
+| `cache` | the default object cache of the application (`this.cache.object`), otherwise the server's default object cache |
+| `redis` | the cache the sessions are stored in (`this.sessionStorage`), normally a Redis cache |
+
+**Logging**
+
+Rejected messages (invalid signature, wrong issuer, replay, undecodable, ...) are written to the
+`application` log with the source `saml`, the IdP/SP names, the client address and the reason. A login the
+IdP declined (status other than Success) is logged at INFO.
+
 ## 4. Use
 
 **login.cfm**: sends the user to the IdP.
@@ -108,6 +123,8 @@ else if ( IsSAMLLogoutResponse() ) {
 
 ## 5. Run the tests
 
+GitHub Actions runs them on Lucee 7.0 and 7.1 (`testLabels=saml`). To run them locally:
+
 The tests run with [script-runner](https://github.com/lucee/script-runner) and the Lucee test suite.
 You need a checkout of [lucee/Lucee](https://github.com/lucee/Lucee) and of script-runner.
 
@@ -116,7 +133,7 @@ mvn clean package
 export testLabels=saml
 export testAdditional=/path/to/extension-saml/tests
 ant -buildfile /path/to/script-runner/build.xml \
-    -DluceeVersionQuery=7.0/stable/jar \
+    -DluceeVersionQuery=7.0/stable/light \
     -Dwebroot=/path/to/lucee/test \
     -Dexecute=/bootstrap-tests.cfm \
     -DextensionDir=/path/to/extension-saml/target
