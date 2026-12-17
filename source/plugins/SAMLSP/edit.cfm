@@ -48,22 +48,22 @@
 </cfscript>
 <cfoutput>
 <cfif len( req.error ?: "" )>
-	<div class="error" style="color:##c00;border:1px solid ##c00;padding:8px;margin-bottom:10px;">#encodeForHTML( req.error )#</div>
+	<div class="error" style="color:##c00;border:1px solid ##c00;padding:8px;margin-bottom:10px;">#htmlEditFormat( req.error )#</div>
 </cfif>
 
-<h2><cfif isNew>Add Service Provider<cfelse>Edit Service Provider : #encodeForHTML( oldname )#</cfif></h2>
+<h2><cfif isNew>Add Service Provider<cfelse>Edit Service Provider : #htmlEditFormat( oldname )#</cfif></h2>
 
 <form method="post" action="#action( 'save' )#" autocomplete="off">
-	<input type="hidden" name="oldname" value="#isNew ? '' : encodeForHTMLAttribute( oldname )#">
+	<input type="hidden" name="oldname" value="#isNew ? '' : htmlEditFormat( oldname )#">
 	<table class="maintbl">
 		<tbody>
 			<tr>
 				<th scope="row">Name*</th>
-				<td><input type="text" name="name" class="large" required value="#encodeForHTMLAttribute( v.name ?: '' )#"></td>
+				<td><input type="text" name="name" class="large" required value="#htmlEditFormat( v.name ?: '' )#"></td>
 			</tr>
 			<tr>
 				<th scope="row">Description</th>
-				<td><textarea name="description" class="large" style="height:50px;">#encodeForHTML( v.description ?: '' )#</textarea></td>
+				<td><textarea name="description" class="large" style="height:50px;">#htmlEditFormat( v.description ?: '' )#</textarea></td>
 			</tr>
 			<tr>
 				<th scope="row">IdP Initiated SSO</th>
@@ -72,12 +72,12 @@
 			</tr>
 			<tr>
 				<th scope="row">Entity Id*</th>
-				<td><input type="text" name="entityid" class="xlarge" required value="#encodeForHTMLAttribute( v.entityid ?: '' )#">
+				<td><input type="text" name="entityid" class="xlarge" required value="#htmlEditFormat( v.entityid ?: '' )#">
 					<div class="comment">Unique identifier of this application at the IdP (for Keycloak: the Client ID).</div></td>
 			</tr>
 			<tr>
 				<th scope="row">ACS (Assertion Consumer Service) URL*</th>
-				<td><input type="text" name="acsurl" class="xlarge" required placeholder="https://myapp.example.com/saml/acs.cfm" value="#encodeForHTMLAttribute( v.acsurl ?: '' )#"></td>
+				<td><input type="text" name="acsurl" class="xlarge" required placeholder="https://myapp.example.com/saml/acs.cfm" value="#htmlEditFormat( v.acsurl ?: '' )#"></td>
 			</tr>
 			<tr>
 				<th scope="row">ACS Binding*</th>
@@ -85,7 +85,7 @@
 			</tr>
 			<tr>
 				<th scope="row">SLO URL</th>
-				<td><input type="text" name="slourl" class="xlarge" value="#encodeForHTMLAttribute( v.slourl ?: '' )#"></td>
+				<td><input type="text" name="slourl" class="xlarge" value="#htmlEditFormat( v.slourl ?: '' )#"></td>
 			</tr>
 			<tr>
 				<th scope="row">SLO Binding</th>
@@ -105,7 +105,7 @@
 			</tr>
 			<tr>
 				<th scope="row">Signing Keystore Path</th>
-				<td><input type="text" name="signkeystorepath" class="xlarge" placeholder="/path/to/sp-keystore.p12" value="#encodeForHTMLAttribute( v.signkeystorepath ?: '' )#">
+				<td><input type="text" name="signkeystorepath" class="xlarge" placeholder="/path/to/sp-keystore.p12" value="#htmlEditFormat( v.signkeystorepath ?: '' )#">
 					<div class="comment">Path on the server to a PKCS12 or JKS keystore. Required when requests or logout responses are signed.</div></td>
 			</tr>
 			<tr>
@@ -114,7 +114,7 @@
 			</tr>
 			<tr>
 				<th scope="row">Signing Keystore Alias</th>
-				<td><input type="text" name="signkeystorealias" class="large" value="#encodeForHTMLAttribute( v.signkeystorealias ?: '' )#"></td>
+				<td><input type="text" name="signkeystorealias" class="large" value="#htmlEditFormat( v.signkeystorealias ?: '' )#"></td>
 			</tr>
 			<tr>
 				<th scope="row">Request Store</th>

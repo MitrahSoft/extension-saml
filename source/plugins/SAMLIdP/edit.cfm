@@ -40,26 +40,26 @@
 </cfscript>
 <cfoutput>
 <cfif len( req.error ?: "" )>
-	<div class="error" style="color:##c00;border:1px solid ##c00;padding:8px;margin-bottom:10px;">#encodeForHTML( req.error )#</div>
+	<div class="error" style="color:##c00;border:1px solid ##c00;padding:8px;margin-bottom:10px;">#htmlEditFormat( req.error )#</div>
 </cfif>
 
-<h2><cfif isNew>Add Identity Provider<cfelse>Edit Identity Provider : #encodeForHTML( oldname )#</cfif></h2>
+<h2><cfif isNew>Add Identity Provider<cfelse>Edit Identity Provider : #htmlEditFormat( oldname )#</cfif></h2>
 
 <form method="post" action="#action( 'save' )#" enctype="multipart/form-data">
-	<input type="hidden" name="oldname" value="#isNew ? '' : encodeForHTMLAttribute( oldname )#">
+	<input type="hidden" name="oldname" value="#isNew ? '' : htmlEditFormat( oldname )#">
 	<table class="maintbl">
 		<tbody>
 			<tr>
 				<th scope="row">Name*</th>
-				<td><input type="text" name="name" class="large" required value="#encodeForHTMLAttribute( v.name ?: '' )#"></td>
+				<td><input type="text" name="name" class="large" required value="#htmlEditFormat( v.name ?: '' )#"></td>
 			</tr>
 			<tr>
 				<th scope="row">Description</th>
-				<td><textarea name="description" class="large" style="height:50px;">#encodeForHTML( v.description ?: '' )#</textarea></td>
+				<td><textarea name="description" class="large" style="height:50px;">#htmlEditFormat( v.description ?: '' )#</textarea></td>
 			</tr>
 			<tr>
 				<th scope="row">Refresh Interval</th>
-				<td><input type="text" name="refreshinterval" class="small" value="#encodeForHTMLAttribute( v.refreshinterval ?: '1,0,0,0' )#">
+				<td><input type="text" name="refreshinterval" class="small" value="#htmlEditFormat( v.refreshinterval ?: '1,0,0,0' )#">
 					<div class="comment">Indicates how often the metadata must be refreshed. Takes the format &lt;days,hours,minutes,seconds&gt;</div></td>
 			</tr>
 			<tr>
@@ -75,7 +75,7 @@
 		<tbody class="saml-type saml-type-url">
 			<tr>
 				<th scope="row">SAML URL*</th>
-				<td><input type="text" name="url" class="xlarge" placeholder="https://idp.example.com/metadata" value="#encodeForHTMLAttribute( v.metadataURL ?: '' )#">
+				<td><input type="text" name="url" class="xlarge" placeholder="https://idp.example.com/metadata" value="#htmlEditFormat( v.metadataURL ?: '' )#">
 					<div class="comment">URL of the IdP metadata, e.g. for Keycloak http://{host}/realms/{realm}/protocol/saml/descriptor</div></td>
 			</tr>
 		</tbody>
@@ -83,7 +83,7 @@
 		<tbody class="saml-type saml-type-rawxml">
 			<tr>
 				<th scope="row">SAML Definition*</th>
-				<td><textarea name="rawxml" class="xlarge" style="height:180px;font-family:monospace;font-size:11px;" placeholder="&lt;md:EntityDescriptor ...&gt;">#encodeForHTML( ( v.configtype ?: '' ) == 'rawxml' ? ( v.metadataXML ?: '' ) : '' )#</textarea></td>
+				<td><textarea name="rawxml" class="xlarge" style="height:180px;font-family:monospace;font-size:11px;" placeholder="&lt;md:EntityDescriptor ...&gt;">#htmlEditFormat( ( v.configtype ?: '' ) == 'rawxml' ? ( v.metadataXML ?: '' ) : '' )#</textarea></td>
 			</tr>
 		</tbody>
 		<!--- XML file --->
@@ -98,11 +98,11 @@
 		<tbody class="saml-type saml-type-manual">
 			<tr>
 				<th scope="row">Entity Id*</th>
-				<td><input type="text" name="entityid" class="xlarge" value="#encodeForHTMLAttribute( v.entityid ?: '' )#"></td>
+				<td><input type="text" name="entityid" class="xlarge" value="#htmlEditFormat( v.entityid ?: '' )#"></td>
 			</tr>
 			<tr>
 				<th scope="row">SSO URL*</th>
-				<td><input type="text" name="ssourl" class="xlarge" value="#encodeForHTMLAttribute( v.ssourl ?: '' )#"></td>
+				<td><input type="text" name="ssourl" class="xlarge" value="#htmlEditFormat( v.ssourl ?: '' )#"></td>
 			</tr>
 			<tr>
 				<th scope="row">SSO Binding</th>
@@ -113,7 +113,7 @@
 			</tr>
 			<tr>
 				<th scope="row">SLO URL</th>
-				<td><input type="text" name="slourl" class="xlarge" value="#encodeForHTMLAttribute( v.slourl ?: '' )#"></td>
+				<td><input type="text" name="slourl" class="xlarge" value="#htmlEditFormat( v.slourl ?: '' )#"></td>
 			</tr>
 			<tr>
 				<th scope="row">SLO Binding</th>
@@ -124,12 +124,12 @@
 			</tr>
 			<tr>
 				<th scope="row">Sign Certificate</th>
-				<td><textarea name="signcertificate" class="xlarge" style="height:90px;font-family:monospace;font-size:11px;" placeholder="-----BEGIN CERTIFICATE----- ... or path to a .pem/.cer file">#encodeForHTML( v.signcertificate ?: '' )#</textarea>
+				<td><textarea name="signcertificate" class="xlarge" style="height:90px;font-family:monospace;font-size:11px;" placeholder="-----BEGIN CERTIFICATE----- ... or path to a .pem/.cer file">#htmlEditFormat( v.signcertificate ?: '' )#</textarea>
 					<div class="comment">Certificate the IdP signs its responses with.</div></td>
 			</tr>
 			<tr>
 				<th scope="row">Encrypt Certificate</th>
-				<td><textarea name="encryptcertificate" class="xlarge" style="height:90px;font-family:monospace;font-size:11px;">#encodeForHTML( v.encryptcertificate ?: '' )#</textarea>
+				<td><textarea name="encryptcertificate" class="xlarge" style="height:90px;font-family:monospace;font-size:11px;">#htmlEditFormat( v.encryptcertificate ?: '' )#</textarea>
 					<div class="comment">Required when Encrypt Requests is enabled.</div></td>
 			</tr>
 		</tbody>
@@ -137,7 +137,7 @@
 		<tbody>
 			<tr>
 				<th scope="row">Logout Response URL</th>
-				<td><input type="text" name="logoutresponseurl" class="xlarge" value="#encodeForHTMLAttribute( v.logoutresponseurl ?: '' )#">
+				<td><input type="text" name="logoutresponseurl" class="xlarge" value="#htmlEditFormat( v.logoutresponseurl ?: '' )#">
 					<div class="comment">Where the user is redirected after a logout initiated by the IdP.</div></td>
 			</tr>
 			<tr>
@@ -153,9 +153,9 @@
 		<cfif !isNew && ( v.configtype ?: 'manual' ) != "manual" && !structKeyExists( req, "error" )>
 		<tbody>
 			<tr><th colspan="2" style="text-align:left;padding-top:15px;">Values read from the metadata</th></tr>
-			<tr><th scope="row">Entity Id</th><td>#encodeForHTML( stored.entityID ?: '' )#</td></tr>
-			<tr><th scope="row">SSO URL</th><td>#encodeForHTML( stored.ssoURL ?: '' )# (#encodeForHTML( stored.ssoBinding ?: '' )#)</td></tr>
-			<tr><th scope="row">SLO URL</th><td>#encodeForHTML( stored.sloURL ?: '' )# (#encodeForHTML( stored.sloBinding ?: '' )#)</td></tr>
+			<tr><th scope="row">Entity Id</th><td>#htmlEditFormat( stored.entityID ?: '' )#</td></tr>
+			<tr><th scope="row">SSO URL</th><td>#htmlEditFormat( stored.ssoURL ?: '' )# (#htmlEditFormat( stored.ssoBinding ?: '' )#)</td></tr>
+			<tr><th scope="row">SLO URL</th><td>#htmlEditFormat( stored.sloURL ?: '' )# (#htmlEditFormat( stored.sloBinding ?: '' )#)</td></tr>
 			<tr><th scope="row">Sign Certificate</th><td>#len( stored.signCertificate ?: '' ) ? 'yes' : 'no'#</td></tr>
 			<tr><th scope="row">Encrypt Certificate</th><td>#len( stored.encryptCertificate ?: '' ) ? 'yes' : 'no'#</td></tr>
 		</tbody>
@@ -178,6 +178,6 @@ function samlShowType(type) {
 		groups[i].style.display = groups[i].classList.contains("saml-type-" + type) ? "" : "none";
 	}
 }
-samlShowType("#encodeForJavaScript( v.configtype ?: 'url' )#");
+samlShowType("#replace( jsStringFormat( v.configtype ?: 'url' ), '<', '\u003C', 'all' )#");
 </script>
 </cfoutput>

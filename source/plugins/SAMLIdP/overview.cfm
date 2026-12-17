@@ -6,9 +6,9 @@
 </cfscript>
 <cfoutput>
 <cfif len( req.error ?: "" )>
-	<div class="error" style="color:##c00;border:1px solid ##c00;padding:8px;margin-bottom:10px;">#encodeForHTML( req.error )#</div>
+	<div class="error" style="color:##c00;border:1px solid ##c00;padding:8px;margin-bottom:10px;">#htmlEditFormat( req.error )#</div>
 <cfelseif structKeyExists( messages, req.msg ?: "" )>
-	<div style="color:##286f00;border:1px solid ##5cb85c;background:##eef8e9;padding:8px;margin-bottom:10px;">#encodeForHTML( replace( messages[ req.msg ], "{item}", req.item ?: "" ) )#</div>
+	<div style="color:##286f00;border:1px solid ##5cb85c;background:##eef8e9;padding:8px;margin-bottom:10px;">#htmlEditFormat( replace( messages[ req.msg ], "{item}", req.item ?: "" ) )#</div>
 </cfif>
 
 <h2>Identity Providers</h2>
@@ -26,15 +26,15 @@
 		<tbody>
 		<cfloop array="#idps#" item="idp">
 			<tr>
-				<td><a href="#action( 'edit', 'name=' & urlEncodedFormat( idp.name ) )#"><b>#encodeForHTML( idp.name )#</b></a>
-					<cfif len( idp.description ?: "" )><br><span class="comment">#encodeForHTML( idp.description )#</span></cfif></td>
-				<td>#encodeForHTML( idp.entityID ?: "" )#</td>
-				<td>#encodeForHTML( idp.ssoURL ?: "" )# <span class="comment">(#encodeForHTML( idp.ssoBinding ?: "" )#)</span></td>
+				<td><a href="#action( 'edit', 'name=' & urlEncodedFormat( idp.name ) )#"><b>#htmlEditFormat( idp.name )#</b></a>
+					<cfif len( idp.description ?: "" )><br><span class="comment">#htmlEditFormat( idp.description )#</span></cfif></td>
+				<td>#htmlEditFormat( idp.entityID ?: "" )#</td>
+				<td>#htmlEditFormat( idp.ssoURL ?: "" )# <span class="comment">(#htmlEditFormat( idp.ssoBinding ?: "" )#)</span></td>
 				<td>#typeLabels[ idp.configType ?: "manual" ] ?: ""#
-					<cfif ( idp.configType ?: "" ) == "url"><br><span class="comment">last refresh: #encodeForHTML( idp.lastRefresh ?: "-" )#</span></cfif></td>
+					<cfif ( idp.configType ?: "" ) == "url"><br><span class="comment">last refresh: #htmlEditFormat( idp.lastRefresh ?: "-" )#</span></cfif></td>
 				<td nowrap="nowrap">
-					<form method="post" action="#action( 'delete' )#" style="display:inline" onsubmit="return confirm('Delete identity provider #encodeForJavaScript( idp.name )#?');">
-						<input type="hidden" name="name" value="#encodeForHTMLAttribute( idp.name )#">
+					<form method="post" action="#action( 'delete' )#" style="display:inline" onsubmit="return confirm('Delete identity provider #htmlEditFormat( jsStringFormat( idp.name ) )#?');">
+						<input type="hidden" name="name" value="#htmlEditFormat( idp.name )#">
 						<a class="button" href="#action( 'edit', 'name=' & urlEncodedFormat( idp.name ) )#">Edit</a>
 						<cfif ( idp.configType ?: "" ) == "url">
 							<a class="button" href="#action( 'refresh', 'name=' & urlEncodedFormat( idp.name ) )#">Refresh</a>
